@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/config/build.local.json
+/ios/Flutter/ProviderKeys.xcconfig
 
 # Symbolication related
 app.*.symbols
