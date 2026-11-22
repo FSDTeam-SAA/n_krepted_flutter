@@ -142,6 +142,34 @@ class AuthRepository {
     }
   }
 
+  /// Checks a password-reset code without storing a session. The backend
+  /// answers with a short-lived reset token; it also accepts the code itself.
+  Future<String> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    final response = await apiClient.post(
+      ApiConstants.verifyOtp,
+      data: {'email': email, 'code': code},
+    );
+    if (response.data?['success'] != true) {
+      throw Exception(
+        response.data?['message'] ?? 'Ungültiger Bestätigungscode',
+      );
+    }
+    final resetToken = response.data['resetToken'];
+    return resetToken is String && resetToken.isNotEmpty ? resetToken : code;
+  }
+
+  Future<void> deleteAccount() async {
+    final response = await apiClient.delete(ApiConstants.deleteUser);
+    if (response.data?['success'] != true) {
+      throw Exception(
+        response.data?['message'] ?? 'Konto konnte nicht gelöscht werden.',
+      );
+    }
+  }
+
   Future<void> resetPassword({
     required String email,
     required String password,

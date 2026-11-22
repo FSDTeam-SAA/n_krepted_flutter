@@ -59,4 +59,76 @@ void main() {
       }
     }, _LocalHttp()),
   );
+
+  test(
+    'an expired token reported as HTTP 500 "jwt expired" is refreshed',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      SharedPreferences.setMockInitialValues({
+        'nk_token': 'expired',
+        'nk_refresh_token': 'refresh',
+      });
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        request.response.headers.contentType = ContentType.json;
+        if (request.uri.path == '/api/v1/auth/refresh-token') {
+          request.response.write(
+            jsonEncode({
+              'data': {'accessToken': 'renewed', 'refreshToken': 'next'},
+            }),
+          );
+        } else if (request.headers.value('authorization') == 'Bearer renewed') {
+          request.response.write('{"success":true}');
+        } else {
+          request.response.statusCode = 500;
+          request.response.write(
+            '{"success":false,"message":"jwt expired","messageEn":"jwt expired"}',
+          );
+        }
+        await request.response.close();
+      });
+      final client = ApiClient();
+      client.dio.options.baseUrl = 'http://127.0.0.1:${server.port}/api';
+      try {
+        final response = await client.get('/check-ins/my');
+        expect(response.statusCode, 200);
+        expect(await StorageService.getToken(), 'renewed');
+      } finally {
+        client.dio.close(force: true);
+        await server.close(force: true);
+      }
+    }, _LocalHttp()),
+  );
+
+  test(
+    'a rejected refresh token clears the session and reports it',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      SharedPreferences.setMockInitialValues({
+        'nk_token': 'expired',
+        'nk_refresh_token': 'revoked',
+        'nk_user': '{"_id":"u1"}',
+      });
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        request.response.headers.contentType = ContentType.json;
+        request.response.statusCode = 401;
+        request.response.write('{"success":false}');
+        await request.response.close();
+      });
+      var expired = 0;
+      ApiClient.onSessionExpired = () => expired++;
+      final client = ApiClient();
+      client.dio.options.baseUrl = 'http://127.0.0.1:${server.port}/api';
+      try {
+        await expectLater(client.get('/saved'), throwsA(isA<Exception>()));
+        expect(expired, 1);
+        expect(await StorageService.getToken(), isNull);
+        expect(await StorageService.getRefreshToken(), isNull);
+        expect(await StorageService.getUser(), isNull);
+      } finally {
+        ApiClient.onSessionExpired = null;
+        client.dio.close(force: true);
+        await server.close(force: true);
+      }
+    }, _LocalHttp()),
+  );
 }

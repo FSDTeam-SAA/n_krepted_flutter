@@ -372,6 +372,22 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
 
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.badgeRed,
+                  ),
+                  onPressed: authProvider.isLoading
+                      ? null
+                      : () => confirmAccountDeletion(
+                          context,
+                          onDeleted: ownerProvider.clear,
+                        ),
+                  child: const Text('Konto löschen'),
+                ),
+              ),
+
               const SizedBox(height: 30),
             ],
           ),

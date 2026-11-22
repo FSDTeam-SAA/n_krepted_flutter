@@ -4,7 +4,24 @@ import '../services/storage_service.dart';
 
 class ApiClient {
   late final Dio dio;
-  Future<String?>? _refreshing;
+  // Shared by every instance: several screens create their own ApiClient, and
+  // parallel refreshes would race on the single-use rotating refresh token.
+  static Future<String?>? _refreshing;
+
+  /// Called after the server rejected the stored refresh token and the local
+  /// session was cleared.
+  static void Function()? onSessionExpired;
+
+  static bool _isExpiredSession(DioException error) {
+    final response = error.response;
+    if (response?.statusCode == 401) return true;
+    // The backend currently answers an expired access token with HTTP 500
+    // "jwt expired" (TokenExpiredError is not mapped to 401).
+    final data = response?.data;
+    return response?.statusCode == 500 &&
+        data is Map &&
+        (data['messageEn'] ?? data['message']) == 'jwt expired';
+  }
 
   Future<String?> _refreshAccessToken() {
     return _refreshing ??= _performRefresh().whenComplete(
@@ -35,6 +52,15 @@ class ApiClient {
       await StorageService.saveToken(token);
       await StorageService.saveRefreshToken(data['refreshToken'] as String?);
       return token;
+    } on DioException catch (error) {
+      // An expired, revoked or replaced refresh token can never recover; do
+      // not leave the app signed in with credentials the server rejects.
+      if (error.response?.statusCode == 401 &&
+          await StorageService.getRefreshToken() == refreshToken) {
+        await StorageService.clearAuth();
+        onSessionExpired?.call();
+      }
+      rethrow;
     } finally {
       client.close();
     }
@@ -69,7 +95,7 @@ class ApiClient {
         },
         onError: (DioException error, handler) async {
           final request = error.requestOptions;
-          if (error.response?.statusCode == 401 &&
+          if (_isExpiredSession(error) &&
               request.headers.containsKey('Authorization') &&
               request.extra['sessionRetried'] != true) {
             try {

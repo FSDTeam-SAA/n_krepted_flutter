@@ -152,11 +152,17 @@ class DealProvider with ChangeNotifier {
     await fetchDeals();
   }
 
+  /// Error of the last [getDealDetails] call. Kept apart from [errorMessage]:
+  /// a failed detail page must not put the shared discovery feed into its
+  /// error state (which also stops infinite scrolling).
+  String? detailsErrorMessage;
+
   Future<DealModel?> getDealDetails(String id) async {
+    detailsErrorMessage = null;
     try {
       return await dealRepository.getDealById(id);
     } catch (error) {
-      _errorMessage = friendlyApiError(error);
+      detailsErrorMessage = friendlyApiError(error);
       return null;
     }
   }

@@ -100,7 +100,11 @@ class DealRepository {
           .map((item) => CategoryModel.fromJson(item))
           .toList();
       categories.addAll(items);
-      if (items.length < 100) return categories;
+      // /categories ignores page/limit and returns every category at once
+      // without pagination metadata; requesting "page 2" would loop forever.
+      if (items.length < 100 || response.data['meta'] == null) {
+        return categories;
+      }
     }
   }
 

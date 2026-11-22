@@ -51,7 +51,7 @@ class _DishDetailsScreenState extends State<DishDetailsScreen> {
       _loading = false;
       _imageIndex = 0;
       if (restaurant == null) {
-        _error = provider.errorMessage ?? 'Gericht nicht verfügbar.';
+        _error = provider.detailsErrorMessage ?? 'Gericht nicht verfügbar.';
       }
     });
     if (restaurant != null) await reviews.fetchReviewsForDeal(restaurant.id);

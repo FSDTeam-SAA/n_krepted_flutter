@@ -11,6 +11,7 @@ import '../../providers/owner_restaurant_provider.dart';
 import 'create_edit_restaurant_screen.dart';
 import 'dish_form_sheet.dart';
 import 'owner_dishes_screen.dart';
+import '../profile/profile_screen.dart';
 import '../../core/constants/app_text_styles.dart';
 
 class OwnerWorkspaceScreen extends StatefulWidget {
@@ -106,6 +107,19 @@ class _OwnerWorkspaceScreenState extends State<OwnerWorkspaceScreen> {
             icon: const Icon(Icons.refresh, color: AppColors.primary),
             onPressed: () => provider.fetchMyRestaurant(),
             tooltip: 'Aktualisieren',
+          ),
+          // Pending/rejected owners land here as the root page; without this
+          // they had no way to reach their profile, log out or delete the account.
+          IconButton(
+            icon: const Icon(
+              Icons.person_outline,
+              color: AppColors.primary,
+            ),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+            ),
+            tooltip: 'Profil',
           ),
         ],
       ),

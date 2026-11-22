@@ -56,7 +56,7 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
         _restaurant = result;
         _loading = false;
         _error = result == null
-            ? provider.errorMessage ?? 'Restaurant nicht verfügbar.'
+            ? provider.detailsErrorMessage ?? 'Restaurant nicht verfügbar.'
             : null;
       });
     }

@@ -32,7 +32,11 @@ class CheckInRepository {
   }
 
   Future<List<CheckInModel>> getMyCheckIns() async {
-    final response = await apiClient.get('${ApiConstants.checkIns}/my');
+    // Without a limit the backend pages at 10 and the list has no paging UI.
+    final response = await apiClient.get(
+      '${ApiConstants.checkIns}/my',
+      queryParameters: {'limit': 100},
+    );
     final items = response.data?['data'];
     if (items is List) {
       return items
@@ -44,7 +48,10 @@ class CheckInRepository {
   }
 
   Future<List<CheckInModel>> getOwnerCheckIns() async {
-    final response = await apiClient.get('${ApiConstants.checkIns}/owner');
+    final response = await apiClient.get(
+      '${ApiConstants.checkIns}/owner',
+      queryParameters: {'limit': 100},
+    );
     final items = response.data?['data'];
     if (items is List) {
       return items

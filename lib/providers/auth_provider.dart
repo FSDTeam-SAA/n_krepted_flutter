@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../core/network/api_client.dart';
 import '../core/services/storage_service.dart';
 import '../data/models/user_model.dart';
 import '../core/network/api_error.dart';
@@ -33,7 +34,22 @@ class AuthProvider with ChangeNotifier {
   Future<bool>? sessionValidation;
 
   AuthProvider({required this.authRepository}) {
+    ApiClient.onSessionExpired = _handleSessionExpired;
     _initialization = _loadUserFromStorage();
+  }
+
+  void _handleSessionExpired() {
+    if (_currentUser == null) return;
+    _currentUser = null;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    if (ApiClient.onSessionExpired == _handleSessionExpired) {
+      ApiClient.onSessionExpired = null;
+    }
+    super.dispose();
   }
 
   UserModel? get currentUser => _currentUser;
@@ -165,6 +181,44 @@ class AuthProvider with ChangeNotifier {
 
     try {
       _currentUser = await authRepository.verifyOtp(email: email, code: code);
+      _setLoading(false);
+      return true;
+    } catch (e) {
+      _errorMessage = friendlyApiError(e);
+      _setLoading(false);
+      return false;
+    }
+  }
+
+  /// Returns the reset token for [resetPassword], or null when the code is
+  /// rejected. Unlike [verifyOtp], this never creates a session.
+  Future<String?> verifyResetCode(String email, String code) async {
+    _setLoading(true);
+    _errorMessage = null;
+
+    try {
+      final token = await authRepository.verifyResetCode(
+        email: email,
+        code: code,
+      );
+      _setLoading(false);
+      return token;
+    } catch (e) {
+      _errorMessage = friendlyApiError(e);
+      _setLoading(false);
+      return null;
+    }
+  }
+
+  Future<bool> deleteAccount() async {
+    if (_currentUser == null) return false;
+    _setLoading(true);
+    _errorMessage = null;
+
+    try {
+      await authRepository.deleteAccount();
+      await StorageService.clearAuth();
+      _currentUser = null;
       _setLoading(false);
       return true;
     } catch (e) {

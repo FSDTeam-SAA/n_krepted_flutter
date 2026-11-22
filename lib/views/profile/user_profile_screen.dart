@@ -20,6 +20,58 @@ import '../reviews/my_reviews_screen.dart';
 import '../../core/widgets/social_account_links.dart';
 import '../../core/constants/app_text_styles.dart';
 
+/// Accounts created in the app must also be deletable in the app (App Store
+/// guideline 5.1.1(v)); the backend cascade lives behind DELETE /auth/delete/user.
+Future<void> confirmAccountDeletion(
+  BuildContext context, {
+  VoidCallback? onDeleted,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Konto löschen?'),
+      content: const Text(
+        'Ihr Konto und alle zugehörigen Daten (Bewertungen, Check-ins, '
+        'gespeicherte Einträge) werden dauerhaft gelöscht. Dies kann nicht '
+        'rückgängig gemacht werden.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Abbrechen'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text(
+            'Endgültig löschen',
+            style: TextStyle(color: Colors.red),
+          ),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  final auth = context.read<AuthProvider>();
+  final navigator = Navigator.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final success = await auth.deleteAccount();
+  if (!success) {
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          auth.errorMessage ?? 'Konto konnte nicht gelöscht werden.',
+        ),
+      ),
+    );
+    return;
+  }
+  onDeleted?.call();
+  navigator.pushAndRemoveUntil(
+    MaterialPageRoute(builder: (_) => const SignInScreen()),
+    (_) => false,
+  );
+}
+
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
   @override
@@ -176,6 +228,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               },
               icon: const Icon(Icons.logout),
               label: Text(language.text('Abmelden', 'Log out')),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              onPressed: auth.isLoading
+                  ? null
+                  : () => confirmAccountDeletion(context),
+              child: const Text('Konto löschen'),
             ),
           ],
         ),

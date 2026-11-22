@@ -142,8 +142,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         if (v == null || v.isEmpty) {
                           return 'Bitte Passwort eingeben';
                         }
-                        if (v.length < 6) {
-                          return 'Mindestens 6 Zeichen erforderlich';
+                        // The server rejects registrations below 8 characters.
+                        if (v.trim().length < 8) {
+                          return 'Mindestens 8 Zeichen erforderlich';
                         }
                         return null;
                       },

@@ -9,7 +9,7 @@ import '../../core/widgets/auth_backdrop.dart';
 import '../../core/widgets/auth_back_button.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../providers/auth_provider.dart';
-import '../main_navigation/main_bottom_nav.dart';
+import 'reset_password_screen.dart';
 
 /// Frame `OTP.png`:
 ///   heading  @ y 284, subtitle @ y 316
@@ -68,9 +68,14 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     }
 
     final authProvider = context.read<AuthProvider>();
-    final success = await authProvider.verifyOtp(widget.email, _otpCode);
+    // Sign-up no longer sends a code; this screen verifies the password-reset
+    // code. verifyOtp would store the reset token as the access token.
+    final resetToken = await authProvider.verifyResetCode(
+      widget.email,
+      _otpCode,
+    );
     if (!mounted) return;
-    if (!success) {
+    if (resetToken == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(authProvider.errorMessage ?? 'Ungültiger Code.'),
@@ -79,10 +84,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       );
       return;
     }
-    Navigator.pushAndRemoveUntil(
+    Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const MainBottomNav()),
-      (route) => false,
+      MaterialPageRoute(
+        builder: (_) =>
+            ResetPasswordScreen(email: widget.email, code: resetToken),
+      ),
     );
   }
 
@@ -113,7 +120,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
                   SizedBox(height: 11.h),
                   Text(
-                    'Bestätigen Sie Ihr Konto, um Signature Dish weiter zu\nentdecken.',
+                    'Geben Sie den 6-stelligen Code aus Ihrer E-Mail ein,\num ein neues Passwort festzulegen.',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.body(
                       size: AppFontSizes.authBody,

@@ -9,6 +9,7 @@ import '../../core/widgets/auth_back_button.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
 import '../../providers/auth_provider.dart';
+import 'verify_otp_screen.dart';
 
 /// Frame `Forgot Password (1).png`:
 ///   heading  @ y 285, subtitle @ y 316
@@ -43,12 +44,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Wenn die E-Mail-Adresse registriert ist, wurde ein sicherer Link zum Zurücksetzen gesendet.',
+            'Wenn die E-Mail-Adresse registriert ist, wurde ein Bestätigungscode gesendet.',
           ),
           backgroundColor: AppColors.successGreen,
         ),
       );
-      Navigator.pop(context);
+      // The backend emails a 6-digit code (no link); it is entered next.
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => VerifyOtpScreen(email: email)),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
