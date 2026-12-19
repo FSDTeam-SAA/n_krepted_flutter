@@ -130,7 +130,7 @@ class _DistributionCard extends StatelessWidget {
                         star < stars ? Icons.star : Icons.star_border,
                         size: 18,
                         color: star < stars
-                            ? AppColors.orangeAccent
+                            ? AppColors.ratingStar
                             : const Color(0xFFD9DADD),
                       ),
                     ),
@@ -142,7 +142,7 @@ class _DistributionCard extends StatelessWidget {
                     child: LinearProgressIndicator(
                       minHeight: 8,
                       value: maxCount == 0 ? 0 : count / maxCount,
-                      color: AppColors.orangeAccent,
+                      color: AppColors.ratingStar,
                       backgroundColor: const Color(0xFFE4E5E7),
                     ),
                   ),
@@ -211,7 +211,7 @@ class _TrendCard extends StatelessWidget {
             child: Text(
               '${average.toStringAsFixed(1).replaceAll('.', ',')} ★',
               style: const TextStyle(
-                color: AppColors.orangeAccent,
+                color: AppColors.ratingStar,
                 fontSize: AppFontSizes.headingSmall,
                 fontWeight: FontWeight.w700,
               ),

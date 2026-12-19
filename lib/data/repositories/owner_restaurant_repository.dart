@@ -211,6 +211,44 @@ class OwnerRestaurantRepository {
     throw Exception('Gericht konnte nicht aktualisiert werden');
   }
 
+  /// Uploads [file] (one PDF or image) as the restaurant's menu, replacing any.
+  Future<DealModel> uploadMenu(
+    String restaurantId,
+    XFile file,
+    String mimeType,
+  ) async {
+    final formData = FormData();
+    formData.files.add(
+      MapEntry(
+        'menu',
+        MultipartFile.fromBytes(
+          await file.readAsBytes(),
+          filename: file.name,
+          contentType: DioMediaType.parse(mimeType),
+        ),
+      ),
+    );
+    final response = await apiClient.post(
+      '${ApiConstants.restaurants}/$restaurantId/menu',
+      data: formData,
+      options: Options(contentType: 'multipart/form-data'),
+    );
+    if (response.data != null && response.data['restaurant'] != null) {
+      return DealModel.fromJson(response.data['restaurant']);
+    }
+    throw Exception('Speisekarte konnte nicht hochgeladen werden');
+  }
+
+  Future<DealModel> deleteMenu(String restaurantId) async {
+    final response = await apiClient.delete(
+      '${ApiConstants.restaurants}/$restaurantId/menu',
+    );
+    if (response.data != null && response.data['restaurant'] != null) {
+      return DealModel.fromJson(response.data['restaurant']);
+    }
+    throw Exception('Speisekarte konnte nicht entfernt werden');
+  }
+
   Future<DealModel> deleteDish(String restaurantId, String dishId) async {
     final response = await apiClient.delete(
       '${ApiConstants.restaurants}/$restaurantId/dishes/$dishId',

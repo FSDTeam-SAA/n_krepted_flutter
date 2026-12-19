@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../core/network/api_error.dart';
 import '../data/models/deal_model.dart';
 import '../data/repositories/owner_restaurant_repository.dart';
@@ -172,6 +173,31 @@ class OwnerRestaurantProvider with ChangeNotifier {
       _isActionLoading = false;
       notifyListeners();
       return false;
+    }
+  }
+
+  /// Uploads one PDF or image as the menu. On failure [errorMessage] says why.
+  Future<bool> uploadMenu(XFile file, String mimeType) => _runRestaurantAction(
+    () => repository.uploadMenu(_restaurant!.id, file, mimeType),
+  );
+
+  Future<bool> deleteMenu() =>
+      _runRestaurantAction(() => repository.deleteMenu(_restaurant!.id));
+
+  Future<bool> _runRestaurantAction(Future<DealModel> Function() action) async {
+    if (_restaurant == null) return false;
+    _isActionLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      _restaurant = await action();
+      return true;
+    } catch (e) {
+      _errorMessage = friendlyApiError(e);
+      return false;
+    } finally {
+      _isActionLoading = false;
+      notifyListeners();
     }
   }
 

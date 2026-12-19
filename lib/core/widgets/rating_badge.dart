@@ -67,7 +67,7 @@ class RatingBadge extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 2),
-          const Icon(Icons.star, color: AppColors.orangeAccent, size: 11),
+          const Icon(Icons.star, color: AppColors.ratingStar, size: 11),
         ],
       ),
     );

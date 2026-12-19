@@ -11,6 +11,7 @@ import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/app_dropdown.dart';
 import '../../core/widgets/custom_text_field.dart';
 import '../../core/utils/description_text.dart';
+import '../../core/utils/signature_order.dart';
 import '../../data/models/deal_model.dart';
 import '../../providers/owner_restaurant_provider.dart';
 import '../../providers/auth_provider.dart';
@@ -210,6 +211,10 @@ class _CreateEditRestaurantScreenState extends State<CreateEditRestaurantScreen>
       builder: (_) => DishFormSheet(
         draftOnly: true,
         draft: index == null ? null : _signatureDishes[index],
+        otherDrafts: [
+          for (var i = 0; i < _signatureDishes.length; i++)
+            if (i != index) _signatureDishes[i],
+        ],
       ),
     );
     if (draft == null || !mounted) return;
@@ -422,6 +427,24 @@ class _CreateEditRestaurantScreenState extends State<CreateEditRestaurantScreen>
           'Bitte mindestens ein Signature-Gericht hinzufügen (maximal 3).',
         );
         return;
+      }
+      for (var i = 0; i < _signatureDishes.length; i++) {
+        final error = validateSignaturePosition(
+          (_signatureDishes[i]['signatureOrder'] as num?)?.toInt(),
+          [
+            for (var j = 0; j < _signatureDishes.length; j++)
+              if (j != i)
+                (
+                  name: _signatureDishes[j]['name'] as String? ?? '',
+                  position: (_signatureDishes[j]['signatureOrder'] as num?)
+                      ?.toInt(),
+                ),
+          ],
+        );
+        if (error != null) {
+          _showImageMessage('„${_signatureDishes[i]['name']}“: $error');
+          return;
+        }
       }
       if (!_photoCategories.containsValue('interior') ||
           !_photoCategories.containsValue('exterior')) {
@@ -781,7 +804,12 @@ class _CreateEditRestaurantScreenState extends State<CreateEditRestaurantScreen>
                           for (var i = 0; i < _signatureDishes.length; i++)
                             ListTile(
                               title: Text(
-                                _signatureDishes[i]['name'] as String,
+                                switch (_signatureDishes[i]['signatureOrder']) {
+                                  final num position =>
+                                    '$position. ${_signatureDishes[i]['name']}',
+                                  _ =>
+                                    '${_signatureDishes[i]['name']} (Position fehlt)',
+                                },
                               ),
                               subtitle: Text(
                                 plainDescription(

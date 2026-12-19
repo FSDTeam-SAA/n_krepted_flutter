@@ -7,6 +7,7 @@ import '../../core/widgets/discovery_widgets.dart';
 import '../../core/widgets/owner_page_background.dart';
 import '../../core/widgets/photo_gallery.dart';
 import '../../core/widgets/rating_badge.dart';
+import '../../core/widgets/restaurant_menu_viewer.dart';
 import '../../core/widgets/review_card.dart';
 import '../../core/widgets/bottom_action_bar.dart';
 import '../../core/constants/app_spacing.dart';
@@ -80,6 +81,13 @@ class _DishDetailsScreenState extends State<DishDetailsScreen> {
           'Signature-Gericht',
           style: TextStyle(fontSize: AppFontSizes.title),
         ),
+        actions: [
+          if ((restaurant ?? widget.deal).menu case final menu?)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: MenuChip(onTap: () => showRestaurantMenu(context, menu)),
+            ),
+        ],
       ),
       bottomNavigationBar: dish == null || restaurant == null
           ? null

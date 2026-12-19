@@ -174,7 +174,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                             onPressed: () => setState(() => _rating = i + 1),
                             icon: Icon(
                               i < _rating ? Icons.star : Icons.star_border,
-                              color: AppColors.orangeAccent,
+                              color: AppColors.ratingStar,
                               size: 34,
                             ),
                           ),

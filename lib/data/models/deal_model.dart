@@ -61,6 +61,9 @@ class DealDish {
   final List<String> ingredients;
   final String preparationProcess;
   final bool isSignatureDish;
+
+  /// Position (1-3) among the restaurant's signature dishes.
+  final int? signatureOrder;
   final bool isActive;
   final double rating;
   final int reviewCount;
@@ -79,6 +82,7 @@ class DealDish {
     this.ingredients = const [],
     this.preparationProcess = '',
     required this.isSignatureDish,
+    this.signatureOrder,
     required this.isActive,
     this.rating = 0,
     this.reviewCount = 0,
@@ -113,9 +117,34 @@ class DealDish {
           : const [],
       preparationProcess: json['preparationProcess'] ?? '',
       isSignatureDish: json['isSignatureDish'] ?? false,
+      signatureOrder: (json['signatureOrder'] as num?)?.toInt(),
       isActive: json['isActive'] ?? true,
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
       reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+/// The restaurant's full menu: one PDF or one image.
+class RestaurantMenu {
+  final String url;
+  final bool isPdf;
+  final DateTime? uploadedAt;
+
+  const RestaurantMenu({
+    required this.url,
+    required this.isPdf,
+    this.uploadedAt,
+  });
+
+  static RestaurantMenu? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final url = json['url']?.toString().trim() ?? '';
+    if (url.isEmpty) return null;
+    return RestaurantMenu(
+      url: url,
+      isPdf: json['type'] == 'pdf',
+      uploadedAt: DateTime.tryParse(json['uploadedAt']?.toString() ?? ''),
     );
   }
 }
@@ -161,6 +190,7 @@ class DealModel {
   final String contactPhone;
   final bool? reservationRequired;
   final List<String> photoCategories;
+  final RestaurantMenu? menu;
 
   DealModel({
     this.leadImage = '',
@@ -204,6 +234,7 @@ class DealModel {
     this.contactPhone = '',
     this.reservationRequired,
     this.photoCategories = const [],
+    this.menu,
   });
 
   factory DealModel.fromJson(Map<String, dynamic> json) {
@@ -275,6 +306,7 @@ class DealModel {
       photoCategories: (json['photoCategories'] as List? ?? [])
           .map((value) => value.toString())
           .toList(),
+      menu: RestaurantMenu.fromJson(json['menu']),
       dishes: json['dishes'] is List
           ? (json['dishes'] as List)
                 .whereType<Map<String, dynamic>>()

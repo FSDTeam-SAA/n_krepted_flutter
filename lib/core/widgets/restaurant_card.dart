@@ -162,7 +162,7 @@ class RestaurantCard extends StatelessWidget {
                       fontSize: AppFontSizes.small,
                     ),
                   ),
-                  const Icon(Icons.star, color: AppColors.starYellow, size: 13),
+                  const Icon(Icons.star, color: AppColors.ratingStar, size: 13),
                 ],
               ),
               if (!compact) ...[
