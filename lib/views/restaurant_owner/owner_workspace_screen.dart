@@ -11,6 +11,7 @@ import '../../providers/owner_restaurant_provider.dart';
 import 'create_edit_restaurant_screen.dart';
 import 'dish_form_sheet.dart';
 import 'owner_dishes_screen.dart';
+import 'owner_menu_card.dart';
 import '../profile/profile_screen.dart';
 import '../../core/constants/app_text_styles.dart';
 
@@ -111,10 +112,7 @@ class _OwnerWorkspaceScreenState extends State<OwnerWorkspaceScreen> {
           // Pending/rejected owners land here as the root page; without this
           // they had no way to reach their profile, log out or delete the account.
           IconButton(
-            icon: const Icon(
-              Icons.person_outline,
-              color: AppColors.primary,
-            ),
+            icon: const Icon(Icons.person_outline, color: AppColors.primary),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ProfileScreen()),
@@ -671,6 +669,9 @@ class _OwnerWorkspaceScreenState extends State<OwnerWorkspaceScreen> {
             ),
           ],
         ),
+
+        const SizedBox(height: 16),
+        const OwnerMenuCard(),
 
         const SizedBox(height: 20),
 

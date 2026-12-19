@@ -34,6 +34,8 @@ class AppColors {
   static const Color yellowAccent = Color(0xFFFFDE59);
   static const Color orangeAccent = Color(0xFFF59E0B);
   static const Color starYellow = Color(0xFFFFB800);
+  /// Colour of every rating star (client request: green). Change here only.
+  static const Color ratingStar = Color(0xFF16A34A);
   static const Color badgeRed = Color(0xFFEF4444);
   static const Color successGreen = Color(0xFF22C55E);
   static const Color cardYellow = Color(0xFFFFF9E6);

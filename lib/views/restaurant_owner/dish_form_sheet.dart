@@ -9,6 +9,7 @@ import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/app_dropdown.dart';
 import '../../core/widgets/custom_text_field.dart';
 import '../../core/utils/description_text.dart';
+import '../../core/utils/signature_order.dart';
 import '../../data/models/deal_model.dart';
 import '../../providers/owner_restaurant_provider.dart';
 
@@ -17,11 +18,16 @@ class DishFormSheet extends StatefulWidget {
   final Map<String, dynamic>? draft;
   final bool draftOnly;
 
+  /// In [draftOnly] mode: the registration's other signature dish drafts,
+  /// whose positions this draft must not reuse.
+  final List<Map<String, dynamic>> otherDrafts;
+
   const DishFormSheet({
     super.key,
     this.dish,
     this.draft,
     this.draftOnly = false,
+    this.otherDrafts = const [],
   });
 
   @override
@@ -42,6 +48,8 @@ class _DishFormSheetState extends State<DishFormSheet> {
   late final TextEditingController _ingredientsController;
   late final TextEditingController _preparationController;
   late bool _isSignatureDish;
+  int? _signatureOrder;
+  bool _swapConfirmed = false;
   final ImagePicker _imagePicker = ImagePicker();
   final List<XFile> _newImages = [];
   final List<String> _existingImages = [];
@@ -80,6 +88,7 @@ class _DishFormSheetState extends State<DishFormSheet> {
       text: d?.preparationProcess ?? '',
     );
     _isSignatureDish = d?.isSignatureDish ?? false;
+    _signatureOrder = d?.signatureOrder;
     if (widget.draftOnly) {
       final draft = widget.draft;
       _nameController.text = draft?['name'] as String? ?? '';
@@ -102,7 +111,37 @@ class _DishFormSheetState extends State<DishFormSheet> {
         (draft?['imageFiles'] as List? ?? []).whereType<XFile>(),
       );
       _isSignatureDish = true;
+      _signatureOrder = (draft?['signatureOrder'] as num?)?.toInt();
     }
+  }
+
+  /// The edited dish's current position, which a swap hands to the occupant.
+  int? get _swapFrom {
+    final dish = widget.dish;
+    if (widget.draftOnly || dish == null || !dish.isSignatureDish) return null;
+    final from = dish.signatureOrder;
+    return from != null &&
+            signaturePositions.contains(from) &&
+            from != _signatureOrder
+        ? from
+        : null;
+  }
+
+  /// The other signature dishes whose positions are taken.
+  Iterable<PositionedDish> _otherSignatureDishes(
+    OwnerRestaurantProvider provider,
+  ) {
+    if (widget.draftOnly) {
+      return widget.otherDrafts.map(
+        (draft) => (
+          name: draft['name'] as String? ?? '',
+          position: (draft['signatureOrder'] as num?)?.toInt(),
+        ),
+      );
+    }
+    return (provider.restaurant?.dishes ?? const <DealDish>[])
+        .where((dish) => dish.isSignatureDish && dish.id != widget.dish?.id)
+        .map((dish) => (name: dish.name, position: dish.signatureOrder));
   }
 
   @override
@@ -224,6 +263,9 @@ class _DishFormSheetState extends State<DishFormSheet> {
           .toList(),
       'preparationProcess': _preparationController.text.trim(),
       'isSignatureDish': _isSignatureDish,
+      if (_isSignatureDish) 'signatureOrder': _signatureOrder,
+      if (_isSignatureDish && _swapConfirmed && _swapFrom != null)
+        'swapSignatureOrder': true,
     };
 
     if (widget.draftOnly) {
@@ -273,6 +315,11 @@ class _DishFormSheetState extends State<DishFormSheet> {
             .where((dish) => dish.isSignatureDish)
             .length ??
         0;
+    final otherSignatureDishes = _otherSignatureDishes(provider).toList();
+    final occupant = _signatureOrder == null
+        ? null
+        : signaturePositionOccupant(otherSignatureDishes, _signatureOrder!);
+    final swapFrom = occupant == null ? null : _swapFrom;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -500,6 +547,69 @@ class _DishFormSheetState extends State<DishFormSheet> {
                   ],
                 ),
               ),
+
+              if (_isSignatureDish) ...[
+                const SizedBox(height: 12),
+                AppDropdown<int>(
+                  value: _signatureOrder,
+                  decoration: const InputDecoration(
+                    labelText: 'Position unter den Signature-Gerichten',
+                  ),
+                  hint: const Text('Position wählen'),
+                  items: [
+                    for (final position in signaturePositions)
+                      DropdownMenuItem(
+                        value: position,
+                        child: Text(switch (signaturePositionOccupant(
+                          otherSignatureDishes,
+                          position,
+                        )) {
+                          final String name => '$position – belegt durch $name',
+                          null => '$position',
+                        }),
+                      ),
+                  ],
+                  validator: (value) => _swapConfirmed && swapFrom != null
+                      ? null
+                      : validateSignaturePosition(value, otherSignatureDishes),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  onChanged: (value) => setState(() {
+                    _signatureOrder = value;
+                    _swapConfirmed = false;
+                  }),
+                ),
+                if (occupant != null && swapFrom != null)
+                  _swapConfirmed
+                      ? Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Positionen werden getauscht: „$occupant“ wechselt auf Position $swapFrom.',
+                                style: const TextStyle(
+                                  fontSize: AppFontSizes.caption,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  setState(() => _swapConfirmed = false),
+                              child: const Text('Rückgängig'),
+                            ),
+                          ],
+                        )
+                      : Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            icon: const Icon(Icons.swap_vert_rounded),
+                            label: Text(
+                              'Positionen tauschen („$occupant“ → Position $swapFrom)',
+                            ),
+                            onPressed: () =>
+                                setState(() => _swapConfirmed = true),
+                          ),
+                        ),
+              ],
 
               const SizedBox(height: 20),
               if (!widget.draftOnly &&

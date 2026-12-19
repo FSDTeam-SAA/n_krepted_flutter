@@ -391,7 +391,7 @@ class _StatsGrid extends StatelessWidget {
       children: [
         _StatCard(
           icon: Icons.star,
-          iconColor: AppColors.orangeAccent,
+          iconColor: AppColors.ratingStar,
           label: language.text('Durchschnittliche Bewertung', 'Average rating'),
           value: restaurant.rating.toStringAsFixed(1),
           onTap: onRatingsTap,
@@ -609,7 +609,7 @@ class _OwnerDishCard extends StatelessWidget {
                     child: Text(
                       '${dish.rating.toStringAsFixed(1)} ★',
                       style: const TextStyle(
-                        color: AppColors.orangeAccent,
+                        color: AppColors.ratingStar,
                         fontWeight: FontWeight.w700,
                         fontSize: AppFontSizes.small,
                       ),
@@ -744,7 +744,7 @@ class _ReviewPreview extends StatelessWidget {
                       ? Icons.star_rounded
                       : Icons.star_outline_rounded,
                   size: 14,
-                  color: AppColors.orangeAccent,
+                  color: AppColors.ratingStar,
                 ),
               ),
             ),

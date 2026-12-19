@@ -63,7 +63,7 @@ class ReviewCard extends StatelessWidget {
                   Icons.star,
                   size: 13,
                   color: index < review.ratings.round()
-                      ? AppColors.orangeAccent
+                      ? AppColors.ratingStar
                       : const Color(0xFFDDDDDD),
                 ),
               ),

@@ -18,6 +18,7 @@ import '../reviews/write_review_screen.dart';
 import '../reviews/all_reviews_screen.dart';
 import '../map_explore/explore_map_screen.dart';
 import '../home/dessert_suggestion.dart';
+import '../../core/widgets/restaurant_menu_viewer.dart';
 import '../../core/constants/app_text_styles.dart';
 
 class RestaurantDetailsScreen extends StatefulWidget {
@@ -196,14 +197,24 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.section),
-                    if (signature.isNotEmpty) ...[
-                      const Text(
-                        'Signature-Gerichte',
-                        style: TextStyle(
-                          fontSize: AppFontSizes.button,
-                          fontWeight: FontWeight.w600,
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Signature-Gerichte',
+                            style: TextStyle(
+                              fontSize: AppFontSizes.button,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (restaurant.menu case final menu?)
+                          MenuChip(
+                            onTap: () => showRestaurantMenu(context, menu),
+                          ),
+                      ],
+                    ),
+                    if (signature.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       ...signature.map((dish) => _dishCard(restaurant, dish)),
                     ] else
@@ -601,3 +612,5 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
     ),
   );
 }
+
+/// Compact pill that opens the restaurant's menu.
